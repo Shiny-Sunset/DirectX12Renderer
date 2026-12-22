@@ -138,6 +138,7 @@
     <ClCompile Include="2D\SpriteRenderer.cpp" />
     <ClCompile Include="Prim\GateEffect.cpp" />
     <ClCompile Include="Prim\Ground.cpp" />
+    <ClCompile Include="Prim\GroundCircle.cpp" />
     <ClCompile Include="Platform\GameTimer.cpp" />
     <ClCompile Include="Platform\Input.cpp" />
     <ClCompile Include="Debug\DebugUI.cpp" />
@@ -180,6 +181,7 @@
     <ClInclude Include="2D\SpriteRenderer.h" />
     <ClInclude Include="Prim\GateEffect.h" />
     <ClInclude Include="Prim\Ground.h" />
+    <ClInclude Include="Prim\GroundCircle.h" />
     <ClInclude Include="Platform\GameTimer.h" />
     <ClInclude Include="Platform\Input.h" />
     <ClInclude Include="Debug\DebugUI.h" />
@@ -208,6 +210,9 @@
     <None Include="Shaders\GroundShaderHeader.hlsli" />
     <None Include="Shaders\GroundVertexShader.hlsl" />
     <None Include="Shaders\GroundPixelShader.hlsl" />
+    <None Include="Shaders\GroundCircleShaderHeader.hlsli" />
+    <None Include="Shaders\GroundCircleVertexShader.hlsl" />
+    <None Include="Shaders\GroundCirclePixelShader.hlsl" />
     <None Include="Shaders\PeraShaderHeader.hlsli" />
     <None Include="Shaders\PeraVertexShader.hlsl" />
     <None Include="Shaders\PeraPixelShader.hlsl" />

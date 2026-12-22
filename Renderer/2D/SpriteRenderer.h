@@ -32,13 +32,14 @@ public:
         const DirectX::XMFLOAT4& color, const DirectX::XMFLOAT4& outlineColor,
         float thickness = 1.0f);
     void  DrawStringCentered(UINT fontId, float centerX, float y, const wchar_t* text,
-        const DirectX::XMFLOAT4& color, const DirectX::XMFLOAT4& outlineColor);
+        const DirectX::XMFLOAT4& color, const DirectX::XMFLOAT4& outlineColor = {0, 0, 0, 0});
     float MeasureString(UINT fontId, const wchar_t* text) const;
     int   LineHeight(UINT fontId) const;
 
     // フォントを焼き直したら呼ぶ。アトラスのリソースが別物になるので、
     // SRV を作り直さないと解放済みのテクスチャを指したままになる
     bool RefreshFontViews() { return CreateSrvHeap(); }
+    UINT AddImage(ID3D12Resource* tex);
 
 private:
     template<class T> using ComPtr = Microsoft::WRL::ComPtr<T>;
@@ -92,6 +93,7 @@ private:
     D3D12_INDEX_BUFFER_VIEW _ibView = {};
 
     std::vector<Batch> _batches;
+    std::vector<ID3D12Resource*> _images;
 };
 
 // UI の色はツールで見た値(sRGB)で書きたいので、リニアへ直してから渡す

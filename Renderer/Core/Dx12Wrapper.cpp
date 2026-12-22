@@ -608,7 +608,8 @@ void Dx12Wrapper::CreateShadowMapView(D3D12_CPU_DESCRIPTOR_HANDLE handle)
 	_dev->CreateShaderResourceView(_shadowMap.Get(), &srvDesc, handle);
 }
 
-void Dx12Wrapper::SetCamera(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT3& target, float nearZ, float farZ)
+void Dx12Wrapper::SetCamera(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT3& target,
+	float nearZ, float farZ, float fovY)
 {
 	DirectX::XMFLOAT3 up(0, 1, 0);	// 上ベクトル
 
@@ -623,15 +624,17 @@ void Dx12Wrapper::SetCamera(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT
 	// プロジェクション行列
 	// 近くにあるものを大きく、遠くにあるものを小さくする
 	auto projmat = DirectX::XMMatrixPerspectiveFovLH(
-		DirectX::XM_PIDIV2,	// 画角は 90°
+		fovY,	// 垂直の画角。既定は 90°
 		static_cast<float>(_windowWidth) / static_cast<float>(_windowHeight),	// アスペクト比
 		nearZ,	// 近いほう
 		farZ	// 遠いほう
 	);
 
+	_viewProj = viewmat * projmat;
+
 	auto* s = Scene();
 	s->view = viewmat;
-	s->viewProj = viewmat * projmat;
+	s->viewProj = _viewProj;
 	s->eye = eye;
 }
 

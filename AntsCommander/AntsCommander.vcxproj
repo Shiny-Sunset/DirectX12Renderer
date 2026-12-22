@@ -164,11 +164,36 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="EnemyPool.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="Picking.cpp" />
+    <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="CharacterController.cpp" />
+    <ClCompile Include="Player.cpp" />
+    <ClCompile Include="UnitMotion.cpp" />
+    <ClCompile Include="Ally.cpp" />
+    <ClCompile Include="AllyPool.cpp" />
+    <ClCompile Include="Summoner.cpp" />
+    <ClCompile Include="Selection.cpp" />
+    <ClCompile Include="Reward.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Enemy.h" />
+    <ClInclude Include="EnemyPool.h" />
+    <ClInclude Include="Picking.h" />
+    <ClInclude Include="Collision.h" />
+    <ClInclude Include="CharacterController.h" />
+    <ClInclude Include="Player.h" />
+    <ClInclude Include="UnitMotion.h" />
+    <ClInclude Include="Ally.h" />
+    <ClInclude Include="AllyPool.h" />
+    <ClInclude Include="Summoner.h" />
+    <ClInclude Include="Selection.h" />
+    <ClInclude Include="Reward.h" />
+    <ClInclude Include="GameConfig.h" />
   </ItemGroup>
   <ItemGroup>
     <!-- レンダラーは静的ライブラリ。これで lib が一緒にビルドされ、リンクもされる -->

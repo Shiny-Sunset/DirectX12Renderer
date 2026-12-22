@@ -2,6 +2,7 @@
 #include "Dx12Wrapper.h"
 #include "Util.h"
 #include "FontAtlas.h"
+#include "DirectXTex.h"
 #include <vector>
 #include <iostream>
 
@@ -272,7 +273,7 @@ bool SpriteRenderer::CreateSrvHeap()
 
     heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
     heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-    heapDesc.NumDescriptors = 1 + static_cast<UINT>(_fonts.size());
+    heapDesc.NumDescriptors = 1 + static_cast<UINT>(_fonts.size() + _images.size());
     heapDesc.NodeMask = 0;
 
     auto result = _dx12.Device()->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&_srvHeap));
@@ -312,6 +313,20 @@ bool SpriteRenderer::CreateSrvHeap()
             D3D12_SHADER_COMPONENT_MAPPING_FORCE_VALUE_1,
             D3D12_SHADER_COMPONENT_MAPPING_FORCE_VALUE_1,
             0);
+        srvDesc.Texture2D.MipLevels = 1;
+
+        _dx12.Device()->CreateShaderResourceView(tex, &srvDesc, handle);
+    }
+
+    for (auto* tex : _images)
+    {
+        handle.ptr += inc;
+
+        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+        // ★★ _SRGB にする。下記参照
+        srvDesc.Format = DirectX::MakeSRGB(tex->GetDesc().Format);
+        srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+        srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
         srvDesc.Texture2D.MipLevels = 1;
 
         _dx12.Device()->CreateShaderResourceView(tex, &srvDesc, handle);
@@ -488,4 +503,11 @@ float SpriteRenderer::MeasureString(UINT fontId, const wchar_t* text) const
 int SpriteRenderer::LineHeight(UINT fontId) const
 {
     return _fonts[fontId]->LineHeight();
+}
+
+UINT SpriteRenderer::AddImage(ID3D12Resource* tex)
+{
+    _images.push_back(tex);
+    CreateSrvHeap();   // ★ ヒープを作り直す。フォントの SRV も一緒に作り直される
+    return static_cast<UINT>(1 + _fonts.size() + _images.size() - 1);
 }

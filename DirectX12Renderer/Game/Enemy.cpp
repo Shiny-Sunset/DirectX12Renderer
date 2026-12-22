@@ -1,8 +1,6 @@
 ﻿#include "Enemy.h"
-
 #include "GltfActor.h"
 #include "CharacterController.h"
-
 #include <algorithm>
 #include <cmath>
 

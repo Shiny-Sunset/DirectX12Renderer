@@ -63,6 +63,9 @@
     <ClCompile Include="Prim\Ground.cpp">
       <Filter>Prim</Filter>
     </ClCompile>
+    <ClCompile Include="Prim\GroundCircle.cpp">
+      <Filter>Prim</Filter>
+    </ClCompile>
     <ClCompile Include="Platform\GameTimer.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
@@ -126,6 +129,9 @@
       <Filter>Prim</Filter>
     </ClInclude>
     <ClInclude Include="Prim\Ground.h">
+      <Filter>Prim</Filter>
+    </ClInclude>
+    <ClInclude Include="Prim\GroundCircle.h">
       <Filter>Prim</Filter>
     </ClInclude>
     <ClInclude Include="Platform\GameTimer.h">
@@ -200,6 +206,15 @@
       <Filter>Shaders</Filter>
     </None>
     <None Include="Shaders\GroundPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\GroundCircleShaderHeader.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\GroundCircleVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\GroundCirclePixelShader.hlsl">
       <Filter>Shaders</Filter>
     </None>
     <None Include="Shaders\PeraShaderHeader.hlsli">

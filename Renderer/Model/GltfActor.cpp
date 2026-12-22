@@ -29,7 +29,7 @@ GltfActor::~GltfActor()
 	}
 }
 
-bool GltfActor::Init(bool ownBuffer)
+bool GltfActor::Init()
 {
 	_boneMatrices.resize(_model.JointNodes().size());
 	_globals.resize(_model.Nodes().size());
@@ -490,4 +490,10 @@ D3D12_GPU_VIRTUAL_ADDRESS GltfActor::BoneAddress() const
 {
 	// 同じリソースの中の bones の位置を指す
 	return InstanceAddress() + offsetof(TransformBufferData, bones);
+}
+
+bool GltfActor::IsAnimationFinished() const
+{
+	if (_currentAnimation < 0 || _loop) return false;
+	return _animTime >= _model.Animations()[_currentAnimation].duration;
 }

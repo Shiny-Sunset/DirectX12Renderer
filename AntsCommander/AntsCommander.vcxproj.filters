@@ -12,9 +12,84 @@
     <ClCompile Include="Application.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClCompile Include="Picking.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="CharacterController.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="UnitMotion.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Ally.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AllyPool.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Summoner.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Selection.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyPool.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Reward.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Picking.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CharacterController.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="UnitMotion.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Ally.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AllyPool.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Summoner.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Selection.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="GameConfig.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyPool.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Reward.h">
       <Filter>Game</Filter>
     </ClInclude>
   </ItemGroup>

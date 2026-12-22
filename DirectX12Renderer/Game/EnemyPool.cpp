@@ -1,4 +1,5 @@
-﻿#include "EnemyPool.h"
+﻿#include <algorithm>
+#include "EnemyPool.h"
 #include "Dx12Wrapper.h"
 #include "GltfRenderer.h"
 #include "GltfModel.h"
@@ -31,7 +32,7 @@ bool EnemyPool::Init(size_t count)
     for (size_t i = 0; i < count; ++i)
     {
         auto actor = std::make_unique<GltfActor>(_dx12, _renderer, _model);
-        if (!actor->Init(false)) return false;
+        if (!actor->Init()) return false;
         actor->SetVisible(false);          // 最初は非表示
         _actors.push_back(std::move(actor));
 

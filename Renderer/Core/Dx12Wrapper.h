@@ -86,7 +86,11 @@ public:
 	// @param target 注視点
 	// @param nearZ 近クリップ面
 	// @param farZ 遠クリップ面
-	void SetCamera(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT3& target, float nearZ, float farZ);
+	// @param fovY 垂直の画角（ラジアン）
+	//        既定の 90°は三人称カメラ向け。見下ろしの固定カメラだと
+	//        画面の上端が地平線に近づいて、地面が極端な台形に伸びる
+	void SetCamera(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT3& target,
+		float nearZ, float farZ, float fovY = DirectX::XM_PIDIV2);
 
 	// 光源から見たビュー×プロジェクション行列を作り直す
 	// @param center 影を落とす範囲の中心（通常はプレイヤーの位置）
@@ -98,6 +102,10 @@ public:
 	// 影パスの絞り込みに使う
 	// UPLOAD ヒープは読み出しが極端に遅いので、CPU 側で使う分は控えを持つ
 	const DirectX::XMMATRIX& LightCamera(UINT cascade) const { return _lightCamera[cascade]; }
+
+	// ビュー×プロジェクション。画面の座標からワールドへ戻すときに使う（ピッキング）
+	// 定数バッファはフレームごとに別の実体なので、そちらではなく CPU 側の控えを返す
+	const DirectX::XMMATRIX& ViewProj() const { return _viewProj; }
 
 	void SetLightDistance(float d) { _lightDistance = d; }
 	float LightDistance() const { return _lightDistance; }
@@ -275,10 +283,14 @@ private:
 		return reinterpret_cast<SceneMatrix*>(_mappedScene + _frameIndex * _sceneCBStride);
 	}
 
+	// -- カメラ --
+	// SetCamera で作った行列の控え
+	DirectX::XMMATRIX _viewProj = DirectX::XMMatrixIdentity();
+
 	// -- 平行光源 --
 	DirectX::XMFLOAT3 _lightVec = { 1.0f, -1.0f, 1.0f };   // 光が進む向き（斜め上から）
 	float _lightDistance = 150.0f;   // 注視点から光源を引く距離
-	DirectX::XMMATRIX _lightCamera[ShadowConfig::CascadeCount];
+	DirectX::XMMATRIX _lightCamera[ShadowConfig::CascadeCount] = {};
 	float _shadowAreaScale = 1.0f;      // 影を落とす範囲の倍率
 
 	// -- テクスチャ --

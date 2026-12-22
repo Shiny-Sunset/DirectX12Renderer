@@ -57,6 +57,11 @@ bool DebugUI::Init(HWND hwnd)
     ImGui::CreateContext();
     ImGui::StyleColorsDark();
     ImGui::GetStyle().FontScaleMain = 1.5f;
+    ImGuiIO& io = ImGui::GetIO();
+    // ★ 既定のフォント（ProggyClean）は ASCII しか持たない。
+    //   ImGui 1.92 以降はグリフを必要になった時点で焼くので、glyph_ranges は不要
+    if (!io.Fonts->AddFontFromFileTTF("C:/Windows/Fonts/meiryo.ttc", 18.0f))
+        io.Fonts->AddFontDefault();   // ★ 無ければ既定に戻す。英語だけになるが落ちない
 
     // -- Win32 バックエンド（入力とウィンドウサイズ） --
     if (!ImGui_ImplWin32_Init(hwnd)) return false;

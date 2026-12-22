@@ -23,9 +23,7 @@ public:
     GltfActor(const GltfActor&) = delete;
     GltfActor& operator=(const GltfActor&) = delete;
 
-    // @param ownBuffer 自分用のインスタンスバッファを持つか
-    //                  false のアクターは、外（EnemyPool）がまとめて詰めて描く
-    bool Init(bool ownBuffer = true);
+    bool Init();
 
     // -- 毎フレームの更新と描画 --
     // アニメーションを進め、ボーン行列とワールド行列を GPU へ送る
@@ -58,6 +56,8 @@ public:
     {
         return _currentAnimation < 0 ? "(none)" : _model.Animations()[_currentAnimation].name.c_str();
     }
+
+    bool IsAnimationFinished() const;
 
     // クロスフェードの進み具合（0 = 移行元、1 = 移行先）
     float BlendWeight() const
