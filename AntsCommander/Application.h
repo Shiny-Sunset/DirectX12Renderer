@@ -98,7 +98,7 @@ private:
     std::unique_ptr<SpriteRenderer> _ui;
     std::unique_ptr<DebugUI> _debugUI;
 
-    // -- モデル（マイルストーン 0 では 1 体だけ）--
+    // -- モデル --
     std::unique_ptr<GltfModel> _modelGirl;   // プレイヤー
     std::unique_ptr<GltfModel> _modelAnt;    // 味方
     std::unique_ptr<GltfModel> _modelPillbug;
@@ -139,19 +139,6 @@ private:
     // 広がるため。-3 にすると見える範囲が原点を中心に対称になる
     // （当たり判定のグリッドもシャドウマップの箱も原点中心なので、そろえる）
     DirectX::XMFLOAT3 _cameraTarget{ 0.0f, 0.0f, GameConfig::Camera::TargetZ };
-
-    // 固定カメラなので、視点そのものではなく「注視点からの距離」と
-    // 「見下ろす角度」で持つ。こうしないと距離だけを動かせない
-    //
-    // ★ 距離と画角は、見える広さに対しては同じ働きをする
-    //      見える広さ ≒ 2 × 距離 × tan(画角 / 2)
-    //    どちらを動かしても「キャラクターを大きく、かつ広く映す」はできない。
-    //    積が決まると、キャラクターの大きさとステージの広さは引き換えになる
-    //
-    // ★ 2 つで違うのは遠近の強さだけ
-    //    遠くから狭い画角で見るほど平行投影に近づき、
-    //    手前と奥でキャラクターの大きさが変わらなくなる（指揮しやすい）
-    // 実際に動かして決めた値。見える範囲は 49.5 x 38.0 m、1m が約 34px（1080p）
     float _cameraDistance = GameConfig::Camera::Distance;    // 注視点からカメラまで（m）
     float _cameraPitchDeg = GameConfig::Camera::PitchDeg;    // 見下ろす角度。真横が 0、真上が 90
     float _cameraFovDeg = GameConfig::Camera::FovDeg;      // 垂直の画角
@@ -162,7 +149,7 @@ private:
     bool _cursorOnGround = false;
     DirectX::XMFLOAT3 _cursorGround = {};
 
-    bool _showDebugUI = true;
+    bool _showDebugUI = false;
 
     bool _showRanges = false;
 

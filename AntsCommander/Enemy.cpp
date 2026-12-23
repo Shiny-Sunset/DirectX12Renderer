@@ -266,7 +266,7 @@ bool Enemy::FindAttackCenter(const Target& player, const Target* allies, size_t 
     {
         _current = &_tuning->bite;
         _attackCenter = BodySphere().center;
-        return true;   // _attackCenter は FindNearest が入れない（下記）
+        return true;   // _attackCenter は FindNearest が入れない
     }
 
     _current = &_tuning->main;

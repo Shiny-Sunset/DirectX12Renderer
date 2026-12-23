@@ -189,7 +189,7 @@ Sphere Ally::BodySphere() const { return _controller.BodySphere(); }
 int Ally::FindTarget(const Target* targets, size_t count) const
 {
     // 追跡中かどうかで半径を変える（ヒステリシス）
-    // 同じ値だと、境界ちょうどの相手で毎フレーム Hold ↔ Seek を往復して足が震える
+    // 同じ値だと、境界ちょうどの相手で毎フレーム Hold と Seek を往復して足が震える
     const bool chasing = (_state == State::Seek);
     const float range = chasing ? _tuning.leashRange : _tuning.detectRange;
 

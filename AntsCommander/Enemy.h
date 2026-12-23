@@ -102,7 +102,7 @@ class Enemy
 public:
     enum class State
     {
-        Chase,       // プレイヤーへ向かう（★ Idle は作らない。下記）
+        Chase,       // プレイヤーへ向かう
         AreaAttack,  // 範囲攻撃。予兆 → 判定 → 硬直
         Damaged,
         Dead,

@@ -25,7 +25,7 @@ public:
 
     Ally(GltfActor& actor, CharacterController& controller, const AllyTuning& tuning, const size_t slot);
 
-    // @param targets 狙う相手。手順 4 はプレイヤー 1 体、手順 5 から敵のプール
+    // @param targets 狙う相手
     void Update(float deltaTime, const Target* targets, size_t count);
 
     void Order(const DirectX::XMFLOAT3& dest);   // _home を引っ越す
@@ -63,8 +63,8 @@ private:
     int _hp = _tuning.maxHp;
     int _targetIndex = -1;
     DirectX::XMFLOAT3 _home = {};      // ★ 持ち場。召喚位置、または最後に指示された位置
-    float _damageTimer = 0.0f;         // 手順 5
+    float _damageTimer = 0.0f;
     unsigned int _attackId = 0;
-    unsigned int _lastHitAttackId = 0; // 手順 5
+    unsigned int _lastHitAttackId = 0;
     unsigned int _hitCount = 0;
 };

@@ -35,7 +35,7 @@ namespace GameConfig
     {
         constexpr float Radius = 0.4f;       // CollisionGrid に入るには 0.5 以下
         constexpr float Gravity = -20.0f;    // m/秒²（下向きなので負）
-        constexpr float JumpHeight = 1.2f;   // Phase 1 では使わないが、既定値として要る
+        constexpr float JumpHeight = 1.2f;
     }
 
     // ------------------------------------------------------------
@@ -75,7 +75,7 @@ namespace GameConfig
     namespace Summon
     {
         constexpr size_t Capacity = 20;   // 天井。起動時にこれだけ作る
-        constexpr size_t InitialLimit = 8;   // 同時出撃数。Phase 2 の報酬で上げる
+        constexpr size_t InitialLimit = 8;   // 同時出撃数
         constexpr int MaxStock = 40;
         constexpr float  Cooldown = 0.8f;   // 秒。カーソルの円が円盤 → 輪に細くなって示す
         constexpr float  MaxRange = 8.0f;   // プレイヤーからの召喚可能距離。「釣る」に意味を出す制限
@@ -153,7 +153,7 @@ namespace GameConfig
     // ラン（周回）
     namespace Run
     {
-        constexpr size_t StageCount = 3;   // ★ まず 3 ステージで一周できる形にする（01-企画.md）
+        constexpr size_t StageCount = 3;
         struct StageComposition { size_t brute; size_t spitter; size_t boss; };
         constexpr StageComposition Stages[StageCount] = {
             { 3, 0, 0 },
@@ -165,7 +165,6 @@ namespace GameConfig
         constexpr size_t MaxSpitter() { size_t m = 0; for (auto& s : Stages) if (s.spitter > m) m = s.spitter; return m; }
         constexpr size_t MaxBoss() { size_t m = 0; for (auto& s : Stages) if (s.boss > m) m = s.boss; return m; }
         // ★ 配置が足りないとステージ 3 で敵が湧かず、即 RunCleared になる。
-        //   手順 7 の「起動直後に即 CLEAR」と同じ形の事故なので、ここで止める
         static_assert(TotalEnemies(Stages[StageCount - 1]) <= Enemy::Capacity,
             "編成の合計が Enemy::Capacity を超えている");
     }

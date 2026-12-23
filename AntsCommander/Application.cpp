@@ -899,7 +899,7 @@ void Application::BuildDebugUI()
 	ImGui::SliderFloat("detect range", &t.detectRange, 1.0f, 12.0f, "%.1f m");
 	ImGui::SliderFloat("leash range", &t.leashRange, 1.0f, 16.0f, "%.1f m");
 	ImGui::SliderFloat("ally speed", &t.moveSpeed, 1.0f, 8.0f, "%.1f");
-	// ★ leash < detect にすると、境界の味方が毎フレーム Hold ↔ Seek を往復して足が震える
+	// ★ leash < detect にすると、境界の味方が毎フレーム Hold と Seek を往復して足が震える
 	if (t.leashRange < t.detectRange * 1.3f) t.leashRange = t.detectRange * 1.3f;
 
 	ImGui::Checkbox("show ranges", &_showRanges);
@@ -954,7 +954,6 @@ void Application::BuildDebugUI()
 		if (et.shakeLimitMax < et.shakeLimitMin) et.shakeLimitMax = et.shakeLimitMin;
 	}
 	// 画面の 4 隅を地面に落とすと、固定カメラで見えている範囲がそのまま出る
-	// ここの数字が 02-仕様.md の「ステージの寸法」になる
 	ShowVisibleGroundArea();
 	ImGui::End();
 }
@@ -1116,7 +1115,6 @@ void Application::ResolveCollisions()
 
 void Application::ClampToStage(CharacterController& c) const
 {
-	// Phase 1 は障害物が無いので、矩形に丸めるだけで足りる
 	// 体の中心を丸めるので、半径のぶん内側に寄せないと体が半分はみ出す
 	const float r = c.Radius();
 	const auto& p = c.Position();
@@ -1174,7 +1172,7 @@ void Application::BeginRun()
 void Application::SpawnStageEnemies(const GameConfig::Run::StageComposition& comp)
 {
 	// ★ 固定配置。7-b は数値を測る作業なので、毎回違う配置だと比べられない
-	//   乱数を入れるのは報酬抽選が入る Phase 2 から（02-仕様.md ⑤）
+	//   乱数を入れるのは報酬抽選が入る
 	static constexpr DirectX::XMFLOAT3 kBrutePos[] = {
 		{ -14.0f, 0.0f,  10.0f },
 		{ -6.0f, 0.0f,  13.0f },
