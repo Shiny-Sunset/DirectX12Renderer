@@ -1,14 +1,33 @@
 ﻿# DirectX12Renderer
 
-DirectX 12 でレンダラーを自作し、その上で 3D アクションゲーム「DANGO DEFENSE」を制作したリポジトリです。ウィンドウ生成から順に積み上げ、モデルの読み込み・スキニング・影・マルチパスレンダリングまでを実装したうえで、Blender で自作したモデルを使ったゲームを載せています。
+DirectX 12 でレンダラーを自作し、その上で 3D アクションゲームを 2 本制作したリポジトリです。ウィンドウ生成から順に積み上げ、モデルの読み込み・スキニング・影・マルチパスレンダリングまでを実装したあと、レンダラーを静的ライブラリとして切り出し、Blender で自作したモデルを使ったゲームを載せています。
 
 ゲームエンジンは使用していません。描画・当たり判定・ゲームの仕組みは、DirectXTex / cgltf / Dear ImGui 以外すべて自作です。
 
+| | ゲーム | 内容 |
+|---|---|---|
+| 1 本目 | **DANGO DEFENSE** | 中央の「ダンゴムシの王」を、湧いてくるアリの群れから守る防衛アクション |
+| 2 本目 | **ANTS COMMANDER** | アリを召喚して指揮し、虫の敵を倒していくアクション（全 3 ステージ） |
+
+2 本目は、1 本目から切り出したレンダラーだけを使って制作しています。**このために新しく書いた描画機能は地面に円を描く `Renderer/Prim/GroundCircle` 1 つだけ**で、残りはすべて既存のまま使えました。ゲーム固有のシェーダーも 0 本で、`Renderer/Shaders/` だけで動いています。
+
 ## ゲームの概要
+
+### DANGO DEFENSE（1 本目）
 
 中央にいる「ダンゴムシの王」を、四隅の巣穴から湧いてくるアリの群れから守るゲームです。倒したアリの数と、守り切った時間がスコアになります。
 
+### ANTS COMMANDER（2 本目）
+
+アリを召喚して指揮するゲームです。プレイヤー自身の攻撃は 3 秒に 1 ダメージしかなく、**敵を倒すのは味方のアリの仕事**です。
+
+敵は攻撃の前に、足元へ赤い円を広げます。円が閉じきるまでの 1.8 秒のあいだに、マウスで群れをなぞって選択し、円の外へ逃がします。倒されたアリは戻ってこない**在庫制**なので、送り込むだけでは最後のステージまで数が足りません。
+
+全 3 ステージで、クリアするたびに 3 つの報酬から 1 つを選び、味方・自分・在庫のいずれかを強化します。敵はダンゴムシ（範囲攻撃）、ハチ（遠投と噛みつき）、カマキリ（ボス）の 3 種類です。
+
 ## 現在の実装状況
+
+### レンダラーと DANGO DEFENSE
 
 - [x] ウィンドウの生成、Direct3D 12 デバイスの初期化
 - [x] コマンドリスト / コマンドキュー / スワップチェーンによる画面クリア
@@ -53,6 +72,24 @@ DirectX 12 でレンダラーを自作し、その上で 3D アクションゲ�
 - [x] スコアの集計と結果画面、ゲームバランスの調整値の一元管理
 - [x] レンダラーの切り出し（静的ライブラリ化。ゲーム側への依存を 0 にし、他のゲームへ持ち出せる形へ）
 
+### ANTS COMMANDER
+
+切り出したレンダラーの上に、2 本目として制作したものです。描画側で足したのは最初の 2 項目だけで、残りはゲーム側の実装です。
+
+- [x] 地面への円の描画（1 回のインスタンス描画でまとめ、半径・色・輪の太さをインスタンスごとに指定）
+- [x] 画像ファイルのスプライト描画（`MakeSRGB` で sRGB の往復を揃え、タイトル画面の背景に使用）
+- [x] 画面座標から地面への変換（レイと平面の交差によるマウスカーソルの位置の算出）
+- [x] 見下ろし固定カメラと、画角から逆算したステージ寸法
+- [x] ユニットの群れ制御（召喚、範囲選択、指示先への誘導と散開、持ち場での待機）
+- [x] 味方の自動戦闘（索敵範囲による標的の取得、持ち場からの引き離され過ぎの抑制）
+- [x] 攻撃の予兆（判定の出る位置と時刻を円の拡大で先に見せ、指示を出す時間をつくる）
+- [x] 攻撃アニメーションと判定のタイミング合わせ（予兆の完了から逆算して振りを開始する）
+- [x] 敵の種類ごとの差分をテーブルで管理（体力・速度・攻撃の種類をデータで切り替え、プールを種類ごとに分割してモデルを使い分ける）
+- [x] 複数の攻撃の切り替え（ハチの遠投と噛みつき。1 回ぶんの攻撃の値を構造体にまとめ、実行中の攻撃を参照で指す）
+- [x] ラン構成（全 3 ステージ、ステージ間の報酬選択、ステージをまたいで持ち越す在庫）
+- [x] タイトル画面と操作説明（自作のスプライトとフォントアトラスで描画）
+- [x] 調整値の一元管理と、実行中に全項目を変更できるデバッグパネル（乱数の種を固定して同じ展開を再現）
+
 ## 構成
 
 レンダラー部分は静的ライブラリ `DangoRenderer.lib` として分けてあり、`Renderer/` フォルダ単位で別のゲームへ持っていけます。
@@ -61,16 +98,26 @@ DirectX 12 でレンダラーを自作し、その上で 3D アクションゲ�
 DirectX12Renderer/
 ├─ Renderer/              ← レンダラー（静的ライブラリ）
 │   ├─ Core/ Model/ 2D/ Prim/ Platform/ Debug/
-│   ├─ Shaders/           ← レンダラーが使うシェーダー 19 本
+│   ├─ Shaders/           ← レンダラーが使うシェーダー 22 本
 │   └─ External/          ← cgltf / Dear ImGui
-└─ DirectX12Renderer/     ← ゲーム（exe）
-    ├─ Game/ Legacy/
-    └─ Shaders/           ← ゲーム固有のシェーダー 7 本
+├─ DirectX12Renderer/     ← DANGO DEFENSE（exe）
+│   ├─ Game/ Legacy/
+│   ├─ Model/             ← .glb（2 本のゲームが共有している）
+│   └─ Shaders/           ← ゲーム固有のシェーダー 7 本
+└─ AntsCommander/         ← ANTS COMMANDER（exe）
+    ├─ Design/            ← 企画・仕様・クラス設計
+    └─ Image/             ← タイトル画面の背景
 ```
+
+ソリューションには 3 つのプロジェクトが入っています（`DangoRenderer` / `DirectX12Renderer` / `AntsCommander`）。ゲーム 2 本はどちらも `DangoRenderer.lib` を参照し、**ゲーム側のヘッダはレンダラーから 1 つも include していません**。
+
+ANTS COMMANDER は固有のシェーダーを持たず、`Renderer/Shaders/` だけで動いています。モデルは `DirectX12Renderer/Model/` を共有しています。
 
 レンダラー側の使い方・ルートシグネチャの規約・組み込み手順は [Renderer/README.md](Renderer/README.md) にまとめています。
 
 ## 遊び方
+
+### DANGO DEFENSE
 
 中央の王が倒されるとゲームオーバーです。生存時間と討伐数がスコアになります。ステージには壁と足場があり、ジャンプで登れます。
 
@@ -90,7 +137,29 @@ DirectX12Renderer/
 
 プレイヤーと敵は同じモデルのデータを共有し、位置とアニメーションの再生状態だけを個別に持っています。
 
+### ANTS COMMANDER
+
+敵の足元に赤い円が広がったら、その範囲にいる味方を外へ逃がします。アリは倒されると戻ってこないため、残りの在庫が 0 になると召喚できなくなります。
+
+| 操作 | 動作 |
+|---|---|
+| `Space`（タイトル） | ゲーム開始 |
+| `W` / `A` / `S` / `D` | 移動（攻撃は自動） |
+| マウス左クリック | アリを召喚する（プレイヤーから 8 m 以内） |
+| マウス右ドラッグ | なぞってアリを選択 → 離した場所へ誘導 |
+| `Q`（押しながら） | 選択円の中のアリを待機 / 解除 |
+| `Shift` + ホイール | 選択円の大きさ（3 段階） |
+| `1` / `2` / `3`（報酬画面） | 報酬を選んで次のステージへ |
+| `R`（結果画面） | 最初からやり直す |
+| `E` | （デバッグ）カーソルの位置に敵を出す |
+| `F1` | デバッグ UI の表示 / 非表示 |
+| `ESC` | 終了 |
+
+プレイヤーの攻撃は 3 秒に 1 ダメージしかなく、敵の体力は 5（ボスは 30）です。自分で倒しきることはできないので、**敵を釣って歩き、味方を当てて、範囲攻撃から引き剥がす**のが基本の流れになります。
+
 ## デバッグ UI
+
+以下は DANGO DEFENSE のものです。ANTS COMMANDER にも `F1` で開く同様のパネルがあり（既定では非表示）、敵・味方・召喚・報酬の調整値をすべて実行中に変更できます。
 
 Dear ImGui でデバッグ用の表示を 2 つ出しています。**ゲーム中の文字には ImGui を使っていません**（自作のスプライトバッチとフォントアトラスで描いています）。
 
@@ -166,13 +235,27 @@ Frames in flight 2  ShadowMap 2048  BufferCount 3
 
 ## モデルファイルの指定方法
 
-`DirectX12Renderer/Game/Application.cpp` の先頭付近（無名名前空間）で指定しています。
+どちらのゲームも `Application.cpp` の先頭付近（無名名前空間）で指定しています。
+
+**DANGO DEFENSE**（`DirectX12Renderer/Game/Application.cpp`）
 
 | 定数 | 既定値 | 用途 |
 |---|---|---|
 | `PlayerModelPath` | `Model/DangoGirl.glb` | プレイヤー |
 | `KingModelPath` | `Model/dangomushi.glb` | 王（防衛対象） |
 | `AntModelPath` | `Model/Ant.glb` | 敵 |
+
+**ANTS COMMANDER**（`AntsCommander/Application.cpp`）
+
+モデルは DANGO DEFENSE 側のフォルダを参照しています。
+
+| 定数 | 既定値 | 用途 |
+|---|---|---|
+| `player_model_path` | `../DirectX12Renderer/Model/AntGirl.glb` | プレイヤー |
+| `ally_model_path` | `../DirectX12Renderer/Model/Ant.glb` | 味方（アリ） |
+| `brute_model_path` | `../DirectX12Renderer/Model/pillbug.glb` | 敵・ダンゴムシ |
+| `spitter_model_path` | `../DirectX12Renderer/Model/hornet.glb` | 敵・ハチ |
+| `boss_model_path` | `../DirectX12Renderer/Model/mantis.glb` | 敵・カマキリ（ボス） |
 
 PMD モデルと VMD モーションの描画は、現在は行っていません（`PMDActor` を生成していないため）。書籍で学んだ記録としてコードは残してあります。
 
@@ -196,6 +279,7 @@ PMD モデルと VMD モーションの描画は、現在は行っていませ�
    - `DirectXTex/DirectXTex/Bin/Desktop_2026/<Platform>/<Configuration>/DirectXTex.lib` が生成されます
 
 3. `DirectX12Renderer.slnx` を開き、DirectXTex と**同じ構成**でビルドする
+   - 遊びたいほうのゲーム（`DirectX12Renderer` = DANGO DEFENSE / `AntsCommander` = ANTS COMMANDER）を**スタートアップ プロジェクトに設定**してください。`DangoRenderer` は静的ライブラリなので単体では起動しません
 
 > [!NOTE]
 > DirectXTex 側と本プロジェクト側で構成（Debug / Release）が食い違うとリンクエラーになります。参照するライブラリのパスは `$(Platform)\$(Configuration)` で解決しているため、両者を揃えてビルドしてください。
@@ -208,19 +292,27 @@ Visual Studio から実行する場合は作業ディレクトリが `$(ProjectD
 
 ```
 DirectX12Renderer.exe
-Shaders/     ← *.hlsl / *.hlsli 一式（26 本）
+Shaders/     ← *.hlsl / *.hlsli 一式（29 本）
 Model/       ← *.glb
 ```
 
-開発時はシェーダーが `DirectX12Renderer/Shaders/`（7 本）と `Renderer/Shaders/`（19 本）に分かれていますが、**配布するときは 1 つのフォルダにまとめて置けます**。`Shaders/` → `../Renderer/Shaders/` の順に探し、`#include` も同じ順で解決するためです。
+開発時はシェーダーが `DirectX12Renderer/Shaders/`（7 本）と `Renderer/Shaders/`（22 本）に分かれていますが、**配布するときは 1 つのフォルダにまとめて置けます**。`Shaders/` → `../Renderer/Shaders/` の順に探し、`#include` も同じ順で解決するためです。
 
-とくに **`Model/` の配置**にご注意ください。以下の 3 つが読み込めないと起動に失敗します。
+ANTS COMMANDER も同じ仕組みですが、固有のシェーダーを持たないため `Renderer/Shaders/`（22 本）だけで足ります。あわせて `Image/title.png`（タイトル画面の背景）が必要です。
 
-| ファイル | 用途 |
-|---|---|
-| `Model/DangoGirl.glb` | プレイヤー |
-| `Model/dangomushi.glb` | 王（防衛対象） |
-| `Model/Ant.glb` | 敵 |
+とくに **`Model/` の配置**にご注意ください。以下が読み込めないと起動に失敗します。
+
+| ファイル | 用途 | DANGO | ANTS |
+|---|---|:-:|:-:|
+| `Model/DangoGirl.glb` | プレイヤー（DANGO） | ○ | |
+| `Model/dangomushi.glb` | 王（防衛対象） | ○ | |
+| `Model/Ant.glb` | DANGO では敵、ANTS では味方 | ○ | ○ |
+| `Model/AntGirl.glb` | プレイヤー（ANTS） | | ○ |
+| `Model/pillbug.glb` | 敵・ダンゴムシ | | ○ |
+| `Model/hornet.glb` | 敵・ハチ | | ○ |
+| `Model/mantis.glb` | 敵・カマキリ（ボス） | | ○ |
+
+ANTS COMMANDER は `Model/` を `../DirectX12Renderer/Model/` として参照します。exe を直接起動する場合は、モデルのパスを書き換えるか、同じ相対位置にフォルダを並べてください。
 
 ## アセットの入手
 
@@ -234,7 +326,7 @@ Model/       ← *.glb
 
 いずれも各配布元の利用規約に従って入手・利用してください。
 
-`Model/DangoGirl.glb` は本リポジトリ作者が Blender / Substance Painter で制作した自作モデルで、リポジトリに含まれています。利用条件は「[ライセンス](#ライセンス)」を参照してください。
+`Model/` の `.glb` は本リポジトリ作者が Blender / Substance Painter で制作した自作モデルで、リポジトリに含まれています。各自で用意する必要はありません。利用条件は「[ライセンス](#ライセンス)」を参照してください。
 
 ### モデルのクレジット
 
@@ -264,11 +356,20 @@ MIT License です。詳細は [LICENSE](LICENSE) を参照してください。
 Copyright (c) 2026 Shiny-Sunset
 ```
 
-### `Model/DangoGirl.glb`（自作モデル）
+### 同梱の 3D モデル（自作モデル）
 
-本リポジトリ作者が Blender / Substance Painter で制作した著作物です。**MIT License の対象外**です。
+以下は本リポジトリ作者が Blender / Substance Painter で制作した著作物です。**MIT License の対象外**です。
 
-動作確認用に同梱しているものであり、**転載・再配布・改変はご遠慮ください**。
+```
+Model/DangoGirl.glb     Model/AntGirl.glb
+Model/Ant.glb           Model/pillbug.glb
+Model/dangomushi.glb    Model/hornet.glb
+                        Model/mantis.glb
+```
+
+`AntsCommander/Image/title.png`（タイトル画面の背景。上記のモデルを Blender でレンダリングしたもの）も同様です。
+
+ゲームを動かすために同梱しているものであり、**転載・再配布・改変はご遠慮ください**。
 
 ## サードパーティライセンス
 
